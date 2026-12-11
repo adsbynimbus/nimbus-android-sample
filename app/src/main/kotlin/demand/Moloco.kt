@@ -13,11 +13,9 @@ import androidx.lifecycle.lifecycleScope
 import com.adsbynimbus.*
 import com.adsbynimbus.android.sample.BuildConfig
 import com.adsbynimbus.android.sample.databinding.LayoutInlineAdBinding
-import com.adsbynimbus.android.sample.databinding.MolocoNativeAdBinding
 import com.adsbynimbus.android.sample.rendering.ScreenAdLogger
 import com.adsbynimbus.android.sample.rendering.disableAllExtensions
 import com.adsbynimbus.extension.MolocoExtension
-import com.adsbynimbus.extension.NimbusMolocoNativeAd
 import com.adsbynimbus.rtb.Position
 import com.moloco.sdk.internal.MolocoLogger
 import com.moloco.sdk.publisher.Moloco
@@ -105,15 +103,16 @@ class MolocoFragment : Fragment() {
                 }.show(this@MolocoFragment, closeButtonDelay = 10.seconds)
             }
             "Native" -> {
-                MolocoExtension.nativeAdViewProvider = MolocoExtension.NativeAdViewProvider { container, nimbusMolocoNativeAd ->
-                    MolocoNativeAdBinding.inflate(LayoutInflater.from(container.context)).apply {
-                        populateNativeAdView(nimbusMolocoNativeAd, this)
-                    }.root
-                }
                 viewLifecycleOwner.lifecycleScope.launch {
                     val logger = ScreenAdLogger(identifier = item, logView = logs)
                     ads += Nimbus.inlineAd(position = item) {
-                        native()
+                        native { content, ad ->
+                            GenericNativeTemplate(
+                                context = this@MolocoFragment.requireContext(),
+                                content = content,
+                                ad = ad,
+                            )
+                        }
                     }.onEvent {
                         logger.onAdEvent(it)
                     }.onError {
@@ -133,45 +132,6 @@ class MolocoFragment : Fragment() {
         super.onDestroyView()
         ads.forEach { it.destroy() }
         MolocoExtension.nativeAdViewProvider = null
-    }
-
-    private fun populateNativeAdView(nativeAd: NimbusMolocoNativeAd, binding: MolocoNativeAdBinding) = with(nativeAd) {
-        assets.title?.let {
-            binding.adHeadline.text = it
-            binding.adHeadline.visibility = View.VISIBLE
-        } ?: run { binding.adHeadline.visibility = View.INVISIBLE }
-
-        assets.description?.let {
-            binding.adBody.text = it
-            binding.adBody.visibility = View.VISIBLE
-        } ?: run { binding.adBody.visibility = View.INVISIBLE }
-
-        assets.callToActionText?.let {
-            binding.adCallToAction.text = it
-            binding.adCallToAction.visibility = View.VISIBLE
-        } ?: run { binding.adCallToAction.visibility = View.INVISIBLE }
-
-        assets.sponsorText?.let {
-            binding.adAdvertiser.text = it
-            binding.adAdvertiser.visibility = View.VISIBLE
-        } ?: run { binding.adAdvertiser.visibility = View.INVISIBLE }
-
-        assets.rating?.let {
-            binding.adStars.rating = it
-            binding.adStars.visibility = View.VISIBLE
-        } ?: run { binding.adStars.visibility = View.INVISIBLE }
-
-        assets.mediaView?.let {
-            binding.mediaContainer.addView(it)
-        }
-
-        assets.iconUri?.let {
-            binding.adAppIcon.setImageURI(it)
-            binding.adAppIcon.visibility = View.VISIBLE
-        } ?: run { binding.adAppIcon.visibility = View.INVISIBLE }
-
-        clickableViews.add(binding.adCallToAction)
-        clickableViews.add(binding.adHeadline)
     }
 }
 

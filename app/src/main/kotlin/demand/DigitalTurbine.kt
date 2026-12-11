@@ -1,25 +1,20 @@
 package com.adsbynimbus.android.sample.demand
 
-import android.net.Uri
 import android.os.Bundle
 import android.view.*
 import android.view.Gravity.CENTER_HORIZONTAL
 import android.view.Gravity.TOP
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.FrameLayout
-import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.adsbynimbus.*
-import com.adsbynimbus.android.sample.databinding.LayoutDigitalTurbineNativeAdBinding
 import com.adsbynimbus.android.sample.databinding.LayoutInlineAdBinding
 import com.adsbynimbus.android.sample.rendering.ScreenAdLogger
 import com.adsbynimbus.android.sample.rendering.disableAllExtensions
 import com.adsbynimbus.extension.DigitalTurbineExtension
 import com.adsbynimbus.rtb.Position.Header
-import com.fyber.inneractive.sdk.external.MediaView
-import com.fyber.inneractive.sdk.external.NativeAdContent
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.seconds
 
@@ -83,16 +78,15 @@ class DigitalTurbineFragment : Fragment() {
                 }.show(this@DigitalTurbineFragment, closeButtonDelay = 10.seconds)
             }
             "Native" -> lifecycleScope.launch {
-
-                DigitalTurbineExtension.nativeAdViewProvider = DigitalTurbineExtension.NativeAdViewProvider { container, nativeAd ->
-                    val binding = LayoutDigitalTurbineNativeAdBinding.inflate(LayoutInflater.from(requireContext()))
-                    populateNativeAd(binding, nativeAd)
-                    binding.root
-                }
-
                 val logger = ScreenAdLogger(identifier = item, logView = logs)
                 ads += Nimbus.inlineAd(item) {
-                    native()
+                    native { content, ad ->
+                        GenericNativeTemplate(
+                            context = this@DigitalTurbineFragment.requireContext(),
+                            content = content,
+                            ad = ad,
+                        )
+                    }
                 }.onEvent {
                     logger.onAdEvent(it)
                 }.onError {
@@ -102,35 +96,8 @@ class DigitalTurbineFragment : Fragment() {
         }
     }.root
 
-    private fun populateNativeAd(
-        binding: LayoutDigitalTurbineNativeAdBinding,
-        nativeAd: NativeAdContent,
-    ) {
-        val adTitle: String? = nativeAd.adTitle
-        val adDescription: String? = nativeAd.adDescription
-        val appIconUri: Uri? = nativeAd.appIcon
-        val callToAction: String? = nativeAd.adCallToAction
-        val rating: Float? = nativeAd.rating
-        val mediaView: MediaView? = nativeAd.mediaView
-        val mediaAspectRatio: Float? = nativeAd.mediaAspectRatio
-
-        binding.adTitle.text = adTitle
-        binding.adDescription.text = adDescription
-        binding.adIcon.setImageURI(appIconUri)
-        binding.adCtaBtn.text = callToAction
-        rating?.let { binding.adRating.rating }
-        binding.mediaViewContainer.addView(mediaView)
-        binding.mediaViewContainer.updateLayoutParams<ConstraintLayout.LayoutParams> {
-            dimensionRatio = mediaAspectRatio.toString()
-        }
-
-        nativeAd.registerViewsForInteraction(binding.root,
-            nativeAd.mediaView, binding.adIcon, listOf(binding.adCtaBtn, binding.adRating, binding.adDescription, binding.adTitle))
-    }
-
     override fun onDestroyView() {
         super.onDestroyView()
         ads.forEach { it.destroy() }
-        DigitalTurbineExtension.nativeAdViewProvider = null
     }
 }

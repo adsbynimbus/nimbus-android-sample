@@ -7,10 +7,8 @@ import androidx.lifecycle.lifecycleScope
 import com.adsbynimbus.*
 import com.adsbynimbus.android.sample.BuildConfig
 import com.adsbynimbus.android.sample.databinding.LayoutInlineAdBinding
-import com.adsbynimbus.android.sample.databinding.VungleNativeAdBinding
 import com.adsbynimbus.android.sample.rendering.*
 import com.adsbynimbus.extension.VungleExtension
-import com.vungle.ads.NativeAd
 import kotlinx.coroutines.launch
 
 class VungleFragment : Fragment() {
@@ -24,7 +22,6 @@ class VungleFragment : Fragment() {
     ): View = LayoutInlineAdBinding.inflate(inflater, container, false).apply {
         disableAllExtensions()
         Nimbus.extensions<VungleExtension>()?.enabled = true
-        VungleExtension.nativeAdViewProvider = NativeRenderingNativeAdViewProvider()
         val item = requireArguments().getString("item") ?: ""
         val screenLogger = ScreenAdLogger(identifier = item, logView = logs)
         when (item) {
@@ -62,7 +59,13 @@ class VungleFragment : Fragment() {
 
             "Vungle Native" -> viewLifecycleOwner.lifecycleScope.launch {
                 ads += Nimbus.inlineAd(item) {
-                    native()
+                    native { content, ad ->
+                        GenericNativeTemplate(
+                            context = this@VungleFragment.requireContext(),
+                            content = content,
+                            ad = ad,
+                        )
+                    }
                 }.onEvent {
                     screenLogger.onAdEvent(it)
                 }.onError {
@@ -78,22 +81,4 @@ class VungleFragment : Fragment() {
         ads.forEach { it.destroy() }
         VungleExtension.nativeAdViewProvider = null
     }
-}
-
-class NativeRenderingNativeAdViewProvider : VungleExtension.NativeAdViewProvider {
-    override fun customViewForRendering(container: ViewGroup, nativeAd: NativeAd): View =
-        VungleNativeAdBinding.inflate(LayoutInflater.from(container.context), container, false)
-            .apply {
-                nativeAdTitle.text = nativeAd.getAdTitle()
-                nativeAdBody.text = nativeAd.getAdBodyText()
-                nativeAd.getAdStarRating()?.let { rateTV.text = it.toString() }
-                nativeAdCallToAction.visibility =
-                    if (nativeAd.hasCallToAction()) View.VISIBLE else View.INVISIBLE
-                nativeAdCallToAction.text = nativeAd.getAdCallToActionText()
-                nativeAdSponsoredLabel.text = nativeAd.getAdSponsoredText()
-
-                nativeAd.registerViewForInteraction(
-                    this.root, nativeAdMedia, nativeAdIcon, listOf(nativeAdTitle, nativeAdCallToAction),
-                )
-            }.root
 }

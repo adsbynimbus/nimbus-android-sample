@@ -10,14 +10,11 @@ import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.adsbynimbus.*
-import com.adsbynimbus.android.sample.databinding.LayoutDisplayIoNativeAdBinding
 import com.adsbynimbus.android.sample.databinding.LayoutInlineAdBinding
 import com.adsbynimbus.android.sample.rendering.ScreenAdLogger
 import com.adsbynimbus.android.sample.rendering.disableAllExtensions
-import com.adsbynimbus.extension.DigitalTurbineExtension
 import com.adsbynimbus.extension.DisplayIOExtension
 import com.adsbynimbus.rtb.Position.Header
-import com.brandio.ads.ads.supers.NativeAdInterface
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.seconds
 
@@ -81,12 +78,6 @@ class DisplayIOFragment : Fragment() {
                 }.show(this@DisplayIOFragment, closeButtonDelay = 10.seconds)
             }
             "Native" -> lifecycleScope.launch {
-                DisplayIOExtension.nativeAdViewProvider = DisplayIOExtension.NativeAdViewProvider { container, nativeAd ->
-                    val binding = LayoutDisplayIoNativeAdBinding.inflate(LayoutInflater.from(requireContext()))
-                    populateNativeAd(binding, nativeAd)
-                    binding.root
-                }
-
                 val logger = ScreenAdLogger(identifier = item, logView = logs)
                 ads += Nimbus.inlineAd(item) {
                     native()
@@ -94,30 +85,18 @@ class DisplayIOFragment : Fragment() {
                     logger.onAdEvent(it)
                 }.onError {
                     logger.onError(it)
-                }.show(adFrame)
+                }.show(adFrame) { content ->
+                    NativeTemplateView(
+                        context = adFrame.context,
+                        content = content,
+                    )
+                }
             }
         }
     }.root
 
-    private fun populateNativeAd(
-        binding: LayoutDisplayIoNativeAdBinding,
-        nativeAd: NativeAdInterface,
-    ) {
-        val adTitle: String? = nativeAd.headline
-        val adDescription: String? = nativeAd.body
-        val callToAction: String? = nativeAd.callToAction
-
-        binding.adTitle.text = adTitle
-        binding.adDescription.text = adDescription
-        binding.adCtaBtn.text = callToAction
-
-        nativeAd.registerViewForInteraction(binding.root,
-            binding.mediaViewContainer, binding.adIcon, binding.adTitle, binding.adCtaBtn)
-    }
-
     override fun onDestroyView() {
         super.onDestroyView()
         ads.forEach { it.destroy() }
-        DigitalTurbineExtension.nativeAdViewProvider = null
     }
 }

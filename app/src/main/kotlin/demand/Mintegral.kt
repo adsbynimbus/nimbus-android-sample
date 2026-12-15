@@ -9,12 +9,10 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.adsbynimbus.*
 import com.adsbynimbus.android.sample.databinding.LayoutInlineAdBinding
-import com.adsbynimbus.android.sample.databinding.LayoutMintegralNativeAdBinding
 import com.adsbynimbus.android.sample.rendering.ScreenAdLogger
 import com.adsbynimbus.android.sample.rendering.disableAllExtensions
 import com.adsbynimbus.extension.MintegralExtension
 import com.adsbynimbus.rtb.Position
-import com.mbridge.msdk.out.Campaign
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.seconds
 
@@ -78,11 +76,6 @@ class MintegralFragment  : Fragment() {
                 }.show(this@MintegralFragment, closeButtonDelay = 10.seconds)
             }
             "Native" -> {
-                MintegralExtension.nativeAdViewProvider = MintegralExtension.NativeAdViewProvider { container, campaign ->
-                    LayoutMintegralNativeAdBinding.inflate(LayoutInflater.from(container.context)).apply {
-                        populateNativeAdView(campaign)
-                    }.root
-                }
                 viewLifecycleOwner.lifecycleScope.launch {
                     val logger = ScreenAdLogger(identifier = item, logView = logs)
                     ads += Nimbus.inlineAd(position = item) {
@@ -91,7 +84,12 @@ class MintegralFragment  : Fragment() {
                         logger.onAdEvent(it)
                     }.onError {
                         logger.onError(it)
-                    }.show(adFrame).also {
+                    }.show(adFrame) { content ->
+                        NativeTemplateView(
+                            context = adFrame.context,
+                            content = content,
+                        )
+                    }.also {
                         it.adView?.updateLayoutParams<FrameLayout.LayoutParams> {
                             gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
                             height = WRAP_CONTENT
@@ -102,25 +100,8 @@ class MintegralFragment  : Fragment() {
         }
     }.root
 
-    private fun LayoutMintegralNativeAdBinding.populateNativeAdView(campaign: Campaign) {
-        // resize ad choice accordingly
-        customChoice.updateLayoutParams {
-            width = campaign.adchoiceSizeWidth
-            height = campaign.adchoiceSizeHeight
-        }
-
-        // initialize the campaign
-        customChoice.setCampaign(campaign)
-        customMedia.setNativeAd(campaign)
-
-        // update other custom fields using info from campaign
-        customTitle.text = campaign.appName
-        customDesc.text = campaign.appDesc
-    }
-
     override fun onDestroyView() {
         super.onDestroyView()
         ads.forEach { it.destroy() }
-        MintegralExtension.nativeAdViewProvider = null
     }
 }

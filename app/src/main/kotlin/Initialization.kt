@@ -52,6 +52,8 @@ class NimbusInitializer : Initializer<Nimbus> {
             if (BuildConfig.META_APP_ID.isNotBlank()) {
                 /* Meta samples can be found in the Demand folder */
                 MetaExtension(metaAppId = BuildConfig.META_APP_ID)
+                /* Turn on the forced test mode for Meta when Nimbus Test mode is ON to facilitate getting fills while testing */
+                if (Nimbus.configuration.testMode) MetaExtension.forceTestAd = true
                 //AdSettings.addTestDevice(/* Add Test Device ID From Logcat here if necessary */)
             }
 

@@ -7,18 +7,18 @@ import android.view.*
 import android.widget.ImageView
 import androidx.constraintlayout.widget.ConstraintLayout
 import com.adsbynimbus.android.sample.databinding.GenericNativeAdTemplateBinding
-import com.adsbynimbus.render.NativeAdChoicesPosition
-import com.adsbynimbus.render.NativeAdContent
-import com.adsbynimbus.render.NativeAdView
-import com.adsbynimbus.render.NativeAsset
+import com.adsbynimbus.NativeAdChoicesPosition
+import com.adsbynimbus.NativeAdContent
+import com.adsbynimbus.NativeAdView
+import com.adsbynimbus.NativeAsset
 
 /**
  * Sample Template for Natives Ads:
  *
  * In order to implement our own template:
- *    - Implement [com.adsbynimbus.render.NativeAdView]
- *      + Make sure to provide the corresponding View to each of the methods in [com.adsbynimbus.render.NativeAdView]
- *    - Make sure to provide the [com.adsbynimbus.render.NativeAdContent] during the construction of the custom view
+ *    - Implement [NativeAdView]
+ *      + Make sure to provide the corresponding View to each of the methods in [NativeAdView]
+ *    - Make sure to provide the [NativeAdContent] during the construction of the custom view
  */
 @SuppressLint("ViewConstructor") class NativeTemplateView @JvmOverloads constructor(
     context: Context,

@@ -22,9 +22,7 @@ object AdMobNative {
         scope.launch {
             val screenLogger = ScreenAdLogger(identifier = item, logView = logs)
             ads += Nimbus.inlineAd(item) {
-                native { content, ad ->
-                    GenericNativeTemplate(context = adFrame.context, content = content, ad = ad)
-                }
+                native()
                 demand {
                     admobNative(
                         adUnitId = BuildConfig.ADMOB_NATIVE,
@@ -32,14 +30,19 @@ object AdMobNative {
                             disableImageLoading = false,
                             mediaAspectRatio = NativeAd.NativeMediaAspectRatio.SQUARE,
                             preferredAdChoicesPosition = AdChoicesPlacement.TOP_RIGHT,
-                        )
+                        ),
                     )
                 }
             }.onEvent {
                 screenLogger.onAdEvent(it)
             }.onError {
                 screenLogger.onError(it)
-            }.show(adFrame)
+            }.show(adFrame) { content ->
+                NativeTemplateView(
+                    context = adFrame.context,
+                    content = content,
+                )
+            }
         }
     }
 

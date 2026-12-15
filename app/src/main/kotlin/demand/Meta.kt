@@ -37,16 +37,15 @@ class MetaFragment : Fragment() {
 
             "Meta Native" -> viewLifecycleOwner.lifecycleScope.launch {
                 ads += Nimbus.inlineAd(item) {
-                    native { content, ad ->
-                        GenericNativeTemplate(
-                            context = this@MetaFragment.requireContext(),
-                            content = content,
-                            ad = ad,
-                        )
-                    }
+                    native()
                 }.apply {
                     volume = 100
-                    show(adFrame)
+                    show(adFrame) { content ->
+                        NativeTemplateView(
+                            context = adFrame.context,
+                            content = content,
+                        )
+                    }
                 }
             }
 

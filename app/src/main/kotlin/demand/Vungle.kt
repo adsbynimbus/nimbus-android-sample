@@ -59,18 +59,17 @@ class VungleFragment : Fragment() {
 
             "Vungle Native" -> viewLifecycleOwner.lifecycleScope.launch {
                 ads += Nimbus.inlineAd(item) {
-                    native { content, ad ->
-                        GenericNativeTemplate(
-                            context = this@VungleFragment.requireContext(),
-                            content = content,
-                            ad = ad,
-                        )
-                    }
+                    native()
                 }.onEvent {
                     screenLogger.onAdEvent(it)
                 }.onError {
                     screenLogger.onError(it)
-                }.show(adFrame)
+                }.show(adFrame) { content ->
+                    NativeTemplateView(
+                        context = adFrame.context,
+                        content = content,
+                    )
+                }
             }
         }
         if (BuildConfig.VUNGLE_CONFIG_ID.isEmpty()) context?.showPropertyMissingDialog("sample_vungle_config_id")

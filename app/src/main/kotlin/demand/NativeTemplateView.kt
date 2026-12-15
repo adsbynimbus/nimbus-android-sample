@@ -6,26 +6,23 @@ import android.util.AttributeSet
 import android.view.*
 import android.widget.ImageView
 import androidx.constraintlayout.widget.ConstraintLayout
-import com.adsbynimbus.Ad
 import com.adsbynimbus.android.sample.databinding.GenericNativeAdTemplateBinding
 import com.adsbynimbus.render.internal.nativeads.*
 
 /**
- * Sample Generic Template for Natives Ads:
+ * Sample Template for Natives Ads:
  *
  * In order to implement our own template:
  *    - Implement [NativeAdView]
  *      + Make sure to provide the corresponding View to each of the methods in [NativeAdView]
  *    - Make sure to provide the [NativeAdContent] during the construction of the custom view
- *    - Providing the [Ad] Instance is optional, it gives access to destroying the ad from the custom view, controlling the volume, etc.
  */
-@SuppressLint("ViewConstructor") class GenericNativeTemplate @JvmOverloads constructor(
+@SuppressLint("ViewConstructor") class NativeTemplateView @JvmOverloads constructor(
     context: Context,
     content: NativeAdContent,
-    ad: Ad?,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0,
-) : ConstraintLayout(context, attrs, defStyleAttr), NativeAdView<GenericNativeTemplate> {
+) : ConstraintLayout(context, attrs, defStyleAttr), NativeAdView<NativeTemplateView> {
 
     private val binding = GenericNativeAdTemplateBinding.inflate(LayoutInflater.from(context), this)
     override val mediaContainer: ViewGroup
@@ -65,9 +62,6 @@ import com.adsbynimbus.render.internal.nativeads.*
             val params = this.mediaContainer.layoutParams as LayoutParams
             params.dimensionRatio = "$it"
             this.mediaContainer.layoutParams = params
-        }
-        binding.btnClose.setOnClickListener {
-            ad?.destroy()
         }
     }
 

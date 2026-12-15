@@ -106,18 +106,17 @@ class MolocoFragment : Fragment() {
                 viewLifecycleOwner.lifecycleScope.launch {
                     val logger = ScreenAdLogger(identifier = item, logView = logs)
                     ads += Nimbus.inlineAd(position = item) {
-                        native { content, ad ->
-                            GenericNativeTemplate(
-                                context = this@MolocoFragment.requireContext(),
-                                content = content,
-                                ad = ad,
-                            )
-                        }
+                        native()
                     }.onEvent {
                         logger.onAdEvent(it)
                     }.onError {
                         logger.onError(it)
-                    }.show(adFrame).also {
+                    }.show(adFrame) { content ->
+                        NativeTemplateView(
+                            context = adFrame.context,
+                            content = content,
+                        )
+                    }.also {
                         it.adView?.updateLayoutParams<FrameLayout.LayoutParams> {
                             gravity = TOP or CENTER_HORIZONTAL
                             height = WRAP_CONTENT
@@ -131,7 +130,6 @@ class MolocoFragment : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         ads.forEach { it.destroy() }
-        MolocoExtension.nativeAdViewProvider = null
     }
 }
 

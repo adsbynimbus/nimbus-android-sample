@@ -80,18 +80,17 @@ class DisplayIOFragment : Fragment() {
             "Native" -> lifecycleScope.launch {
                 val logger = ScreenAdLogger(identifier = item, logView = logs)
                 ads += Nimbus.inlineAd(item) {
-                    native { content, ad ->
-                        GenericNativeTemplate(
-                            context = this@DisplayIOFragment.requireContext(),
-                            content = content,
-                            ad = ad,
-                        )
-                    }
+                    native()
                 }.onEvent {
                     logger.onAdEvent(it)
                 }.onError {
                     logger.onError(it)
-                }.show(adFrame)
+                }.show(adFrame) { content ->
+                    NativeTemplateView(
+                        context = adFrame.context,
+                        content = content,
+                    )
+                }
             }
         }
     }.root

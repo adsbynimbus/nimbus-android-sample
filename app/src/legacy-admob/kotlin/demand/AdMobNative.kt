@@ -4,9 +4,7 @@ import android.view.*
 import androidx.recyclerview.widget.RecyclerView
 import com.adsbynimbus.*
 import com.adsbynimbus.android.sample.BuildConfig
-import com.adsbynimbus.android.sample.databinding.AdmobNativeAdBinding
 import com.adsbynimbus.android.sample.rendering.ScreenAdLogger
-import com.google.android.gms.ads.nativead.NativeAd
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -21,9 +19,7 @@ object AdMobNative {
         scope.launch {
             val screenLogger = ScreenAdLogger(identifier = item, logView = logs)
             ads += Nimbus.inlineAd(item) {
-                native { content, ad ->
-                    GenericNativeTemplate(context = adFrame.context, content = content, ad = ad)
-                }
+                native()
                 demand {
                     admobNative(BuildConfig.ADMOB_NATIVE)
                 }
@@ -31,7 +27,12 @@ object AdMobNative {
                 screenLogger.onAdEvent(it)
             }.onError {
                 screenLogger.onError(it)
-            }.show(adFrame)
+            }.show(adFrame) { content ->
+                NativeTemplateView(
+                    context = adFrame.context,
+                    content = content,
+                )
+            }
         }
     }
 

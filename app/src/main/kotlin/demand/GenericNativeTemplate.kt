@@ -16,12 +16,12 @@ import com.adsbynimbus.render.internal.nativeads.*
  * In order to implement our own template:
  *    - Implement [NativeAdView]
  *      + Make sure to provide the corresponding View to each of the methods in [NativeAdView]
- *    - Make sure to provide the [GenericNativeAd] during the construction of the custom view
+ *    - Make sure to provide the [NativeAdContent] during the construction of the custom view
  *    - Providing the [Ad] Instance is optional, it gives access to destroying the ad from the custom view, controlling the volume, etc.
  */
 @SuppressLint("ViewConstructor") class GenericNativeTemplate @JvmOverloads constructor(
     context: Context,
-    content: GenericNativeAd,
+    content: NativeAdContent,
     ad: Ad?,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0,
